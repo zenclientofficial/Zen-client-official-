@@ -1,5 +1,15 @@
 {
   "project": "ZEN CLIENT",
   "latest": "1.0.0",
-  "releases": []
+  "releases": [
+    {
+      "name": "ZEN CLINT",
+      "version": "1.0.0",
+      "date": "2026-12-12",
+      "summary": "• Improved performance",
+      "notes": "• Improved performance\n• Fixed bugs\n• Added new features",
+      "apkUrl": "https://github.com/zenclientofficial/Zen-client/releases/download/v1.0.0/ZenClient-Advanced-1.0.0-debug.1.apk",
+      "sourceUrl": "https://github.com/zenclientofficial/Zen-client/releases/download/v1.0.0/Zen-Client-Advanced-Source.zip"
+    }
+  ]
 }
