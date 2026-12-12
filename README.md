@@ -1,47 +1,37 @@
-# ZEN CLIENT Website
+# ZEN CLIENT Website — GitHub + Vercel
 
-A Minecraft-inspired static website with a Supabase-powered protected admin panel.
-Deploy the frontend to Vercel; Supabase provides authentication, database, and persistent file storage.
+A static Minecraft-inspired website. No Supabase or database required.
+The Admin page creates JSON release metadata. You upload APK/ZIP assets to GitHub Releases, then paste the generated JSON into `releases.json`.
 
-## Project files
-- `index.html` — public landing page and downloads
-- `admin.html` — admin login and upload dashboard
-- `app.js`, `admin.js` — frontend logic
-- `style.css` — responsive Minecraft-inspired dark/blue theme
-- `config.js` — Supabase project URL and public anon/publishable key
-- `supabase/setup.sql` — database tables, storage bucket and Row Level Security policies
+## Admin demo login
+- Username: `root`
+- Password: `root`
 
-## 1. Create Supabase project
-1. Create a project at https://supabase.com/.
-2. Open **Project Settings → API** (or API Keys) and copy the Project URL and anon/public key.
-3. Edit `config.js` and replace the two placeholder values.
-4. Do not put a `service_role` or secret key in this frontend project.
+**SECURITY WARNING:** This is a static, client-side demo login. Anyone can inspect `admin.js` and see the credentials or bypass the login. It is not suitable for protecting sensitive actions. Since your requested workflow is to generate metadata and manually paste it into GitHub, the admin page does not have permission to modify GitHub directly. Keep the repository safe and do not put private files in public releases. For real protected admin access, a server-side API with secrets and proper authentication is required.
 
-## 2. Create the first admin
-1. In Supabase, open **Authentication → Users → Add user**.
-2. Create your admin email/password. Disable public sign-ups in Authentication settings.
-3. Copy the user's UUID from the Users page.
-4. Open `supabase/setup.sql`. Replace `YOUR_ADMIN_AUTH_USER_UUID` with that UUID.
-5. Run the complete SQL script in **SQL Editor**.
+## Setup
+1. Create a GitHub repository and upload all files in this folder.
+2. Edit `config.js`:
+   - `RELEASES_JSON_URL`: use `https://raw.githubusercontent.com/USERNAME/REPO/main/releases.json`
+   - `DISCORD_INVITE_URL`: paste your Discord invite.
+   - `GITHUB_REPOSITORY_URL`: your repo URL.
+3. Commit the changes.
+4. Import the repository into Vercel. Choose Framework Preset **Other**, no build command, output directory `.`.
+5. Deploy.
 
-Only a UUID inserted into `public.admin_users` is authorized. The database and Storage RLS policies enforce this; hiding the admin page is not the security mechanism.
+## Publish a release
+1. Open your GitHub repository → Releases → Draft a new release.
+2. Add a tag, e.g. `v1.0.1`, and upload the `.apk` and/or `.zip` as release assets.
+3. Publish the GitHub Release. Copy each asset's download URL.
+4. Open `your-site/admin.html`. Login with `root` / `root`.
+5. Fill release name, version, date, APK URL, Source ZIP URL and update notes.
+6. Click **Generate GitHub Code** and copy the JSON.
+7. Open `releases.json` in your GitHub repository, click Edit, replace its contents with the generated JSON, and commit.
+8. Refresh your website. New download buttons and changelog will appear.
 
-## 3. Deploy to GitHub and Vercel
-1. Create a GitHub repository, upload all project files (keep the `supabase` folder).
-2. In Vercel, import that repository.
-3. Framework preset: **Other**. Build command: leave blank. Output directory: `.` (or leave default if Vercel detects static output).
-4. Deploy. The site uses root-level static files and ES modules; no build step is required.
-5. Open `/admin.html`, sign in, and upload APK/ZIP releases.
-
-## 4. Upload rules and storage
-- The starter panel accepts `.apk` for Android APK and `.zip` for source code ZIP.
-- The UI currently caps a single upload at 100 MB. The Supabase bucket is configured to 100 MB too. Check your Supabase plan limits and raise both limits only if your plan supports it.
-- The bucket is public so visitors can download files without accounts. Upload and delete require an authenticated user whose UUID is in `admin_users`.
-- Uploaded files remain in Supabase Storage until an authorized admin deletes them. Do not delete the bucket or Supabase project if you want to keep files.
-- The current implementation does not overwrite files; each upload creates a unique object path, so older releases remain available.
-
-## Security notes
-- Never share your admin password.
-- Never add a Supabase service-role key to `config.js`, GitHub, or any browser JavaScript.
-- For best security, enable email confirmation if appropriate, use a strong unique password, and protect your Supabase account with MFA.
-- Public visitors can read the release metadata and download public release files. Do not upload private or unreleased confidential files to this public bucket.
+## Notes
+- This version replaces the previous Supabase project entirely.
+- `releases.json` is public because the website needs to read it. It contains release metadata and download URLs only.
+- GitHub Release assets are hosted by GitHub, not by Vercel.
+- The current generator keeps only the newly generated release in the JSON. To maintain a full release history, merge the new release object into the existing `releases` array instead of replacing older entries. (The public website displays all entries present in that array.)
+- Do not use a GitHub Personal Access Token in browser JavaScript.

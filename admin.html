@@ -1,38 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080d16"><title>Admin — ZEN CLIENT</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
-</head>
-<body class="admin-body"><div class="bg-grid"></div>
-  <header class="topbar"><a class="brand" href="/"><span class="brand-mark">Z</span><span>ZEN<span class="blue">CLIENT</span><small>CONTROL PANEL</small></span></a><a class="nav-admin" href="/">BACK TO WEBSITE ↗</a></header>
-  <main class="admin-wrap">
-    <section id="login-panel" class="admin-card">
-      <div class="eyebrow">RESTRICTED AREA</div><h1>ADMIN <span class="blue">LOGIN.</span></h1><p class="muted">Sign in with the authorized ZEN CLIENT administrator account.</p>
-      <form id="login-form"><label>Email address<input id="email" type="email" autocomplete="username" required placeholder="admin@example.com"></label><label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn primary full" type="submit">SIGN IN ↗</button></form>
-      <p id="login-message" class="message" role="status"></p><p class="tiny">Admin accounts must be created and authorized in Supabase. Public registration is disabled.</p>
-    </section>
-
-    <section id="dashboard" class="dashboard" hidden>
-      <div class="dashboard-head"><div><div class="eyebrow">ZEN CLIENT / ADMIN</div><h1>CONTROL <span class="blue">PANEL.</span></h1><p class="muted" id="signed-in-as"></p></div><button id="logout-btn" class="btn ghost">SIGN OUT ↗</button></div>
-      <div class="admin-columns">
-        <section class="admin-card"><div class="eyebrow">PUBLISH A RELEASE</div><h2>UPLOAD FILE</h2>
-          <form id="upload-form">
-            <label>Release name<input id="release-name" required maxlength="80" placeholder="ZEN CLIENT v1.0.0"></label>
-            <label>Version<input id="version" required maxlength="30" placeholder="1.0.0"></label>
-            <label>File type<select id="file-type"><option value="apk">Android APK</option><option value="source">Source Code ZIP</option></select></label>
-            <label>Short description<textarea id="description" rows="3" maxlength="240" placeholder="What's new in this release?"></textarea></label>
-            <label>Select file<input id="release-file" type="file" required accept=".apk,.zip,application/vnd.android.package-archive,application/zip"></label>
-            <div class="file-hint">APK or ZIP only · Maximum size depends on your Supabase Storage plan and bucket limit.</div>
-            <button class="btn primary full" id="upload-btn" type="submit">UPLOAD RELEASE ↑</button>
-          </form><p id="upload-message" class="message" role="status"></p>
-        </section>
-        <section class="admin-card"><div class="eyebrow">PUBLISHED FILES</div><h2>MANAGE RELEASES</h2><div id="admin-files" class="admin-files"><p class="muted">Loading releases...</p></div></section>
-      </div>
-    </section>
-  </main>
-  <script type="module" src="/admin.js"></script>
-</body></html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b12"><title>ROOT CONTROL — ZEN CLIENT</title><link rel="stylesheet" href="style.css"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet"></head>
+<body class="admin-page"><div class="ambient"></div><div class="grid-bg"></div><header class="header admin-header"><a class="logo" href="index.html"><span class="logo-cube"><b>Z</b></span><span>ZEN<span class="blue">CLIENT</span><small>ROOT CONTROL</small></span></a><a class="back-link" href="index.html">← BACK TO WEBSITE</a></header>
+<main class="admin-main">
+<section class="login-box" id="login-box"><span class="kicker">RESTRICTED ACCESS / ROOT</span><h1>ROOT <span>LOGIN.</span></h1><p>Sign in to prepare a new ZEN CLIENT release package.</p><form id="login-form"><label>USERNAME<input id="username" autocomplete="username" required placeholder="Username"></label><label>PASSWORD<input id="password" type="password" autocomplete="current-password" required placeholder="Password"></label><button class="button button-blue full" type="submit">ACCESS CONTROL PANEL ↗</button></form><div id="login-msg" class="status-msg" role="status"></div><small class="warning-note">Starter demo login is set to root / root. Read the security note in README before publishing.</small></section>
+<section id="admin-dashboard" hidden>
+ <div class="admin-title"><div><span class="kicker">ZEN CLIENT / ROOT CONSOLE</span><h1>RELEASE <span>BUILDER.</span></h1><p>Create release metadata, then paste the generated JSON into your GitHub repository's <code>releases.json</code> file.</p></div><button class="button button-outline" id="logout">LOCK PANEL</button></div>
+ <div class="builder-grid">
+  <section class="builder-card"><span class="kicker">01 — RELEASE DETAILS</span><h2>BUILD A RELEASE</h2>
+   <form id="release-form">
+    <label>RELEASE NAME<input id="release-name" required maxlength="80" placeholder="ZEN CLIENT"></label>
+    <div class="two-fields"><label>VERSION<input id="version" required placeholder="1.0.0"></label><label>RELEASE DATE<input id="release-date" type="date"></label></div>
+    <label>APK DOWNLOAD URL<input id="apk-url" type="url" placeholder="https://github.com/USER/REPO/releases/download/v1.0/client.apk"></label>
+    <label>SOURCE ZIP DOWNLOAD URL<input id="zip-url" type="url" placeholder="https://github.com/USER/REPO/releases/download/v1.0/source.zip"></label>
+    <label>UPDATE NOTES<textarea id="notes" rows="5" placeholder="• Improved performance&#10;• Fixed bugs&#10;• Added new features"></textarea></label>
+    <button class="button button-blue full" type="submit">GENERATE GITHUB CODE ↓</button>
+   </form>
+  </section>
+  <section class="builder-card output-card"><span class="kicker">02 — COPY TO GITHUB</span><h2>YOUR RELEASE CODE</h2><p>Copy the generated JSON and paste it into <code>releases.json</code> in your GitHub repository. Commit the change to publish the update.</p>
+   <div class="code-toolbar"><span>releases.json</span><button id="copy-code" class="copy-btn" disabled>COPY CODE</button></div>
+   <pre id="json-output"><code>// Your generated release code will appear here.</code></pre>
+   <div id="copy-msg" class="status-msg"></div>
+   <div class="instructions"><b>GITHUB STEPS</b><ol><li>Upload APK and ZIP to GitHub Releases as release assets.</li><li>Copy each asset's direct download URL into the fields.</li><li>Generate and copy the JSON code.</li><li>Open <code>releases.json</code> on GitHub, edit it, paste the code and commit.</li><li>Your website will show the updated release feed.</li></ol></div>
+  </section>
+ </div>
+ <div class="security-callout"><b>IMPORTANT</b><span>This static demo login is not secure authentication. The username and password are visible in browser code and can be bypassed by a technical visitor. Do not use root/root to protect private files or sensitive controls.</span></div>
+</section>
+</main><script type="module" src="admin.js"></script></body></html>

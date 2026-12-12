@@ -1,87 +1,34 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
-
+// DEMO-ONLY CLIENT-SIDE LOGIN. Do not treat this as secure authentication.
+const USERNAME = "root";
+const PASSWORD = "root";
 const $ = s => document.querySelector(s);
-const loginPanel = $("#login-panel"), dashboard = $("#dashboard");
-const validConfig = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
-if (!validConfig) $("#login-message").textContent = "Setup required: configure config.js before signing in.";
-
-let supabase;
-if (validConfig) {
-  supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const { data: { session } } = await supabase.auth.getSession();
-  if (session) await enterDashboard(session.user);
-}
-function msg(selector, text, bad = false) {
-  const el = $(selector); el.textContent = text; el.style.color = bad ? "#ff9ba9" : "#73d4ff";
-}
-async function enterDashboard(user) {
-  // Database RLS is the real security boundary; this check only controls the UI.
-  const { data: admin, error } = await supabase.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
-  if (error || !admin) {
-    await supabase.auth.signOut();
-    loginPanel.hidden = false; dashboard.hidden = true;
-    msg("#login-message", "This account is not authorized as an administrator.", true);
-    return;
-  }
-  loginPanel.hidden = true; dashboard.hidden = false;
-  $("#signed-in-as").textContent = `Signed in as ${user.email || user.id}`;
-  await loadAdminFiles();
-}
-$("#login-form").addEventListener("submit", async e => {
-  e.preventDefault(); if (!supabase) return;
-  msg("#login-message", "Signing in...");
-  const { data, error } = await supabase.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
-  if (error) msg("#login-message", error.message, true);
-  else await enterDashboard(data.user);
+const loginBox=$("#login-box"), dashboard=$("#admin-dashboard");
+function showDashboard(){loginBox.hidden=true;dashboard.hidden=false;}
+$("#login-form").addEventListener("submit",e=>{
+ e.preventDefault();
+ if($("#username").value===USERNAME && $("#password").value===PASSWORD){sessionStorage.setItem("zen-root-session","1");$("#login-msg").textContent="Access granted.";showDashboard();}
+ else $("#login-msg").textContent="Invalid username or password.";
 });
-$("#logout-btn").addEventListener("click", async () => { await supabase.auth.signOut(); dashboard.hidden = true; loginPanel.hidden = false; });
-function safeName(name) { return name.replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-+/g, "-").slice(0, 100); }
-function escapeHTML(value = "") { return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
-async function loadAdminFiles() {
-  const { data, error } = await supabase.from("client_files").select("*").order("created_at", { ascending: false });
-  if (error) { $("#admin-files").innerHTML = `<p class="empty">Could not load files: ${escapeHTML(error.message)}</p>`; return; }
-  if (!data.length) { $("#admin-files").innerHTML = '<p class="empty">No releases published yet.</p>'; return; }
-  $("#admin-files").innerHTML = data.map(f => `<div class="admin-file">
-    <strong>${escapeHTML(f.name)}</strong><small>${f.file_type.toUpperCase()} · v${escapeHTML(f.version)} · ${new Date(f.created_at).toLocaleString()}</small>
-    <div class="admin-file-actions"><a class="mini-btn" href="${escapeHTML(f.public_url)}" target="_blank" rel="noopener">OPEN FILE ↗</a><button class="mini-btn danger" data-delete="${escapeHTML(f.id)}" data-path="${escapeHTML(f.storage_path)}">DELETE</button></div>
-  </div>`).join("");
-  $("#admin-files").querySelectorAll("[data-delete]").forEach(btn => btn.addEventListener("click", () => deleteFile(btn.dataset.delete, btn.dataset.path)));
-}
-$("#upload-form").addEventListener("submit", async e => {
-  e.preventDefault();
-  const button = $("#upload-btn"); button.disabled = true; button.textContent = "UPLOADING...";
-  try {
-    const file = $("#release-file").files[0], type = $("#file-type").value;
-    if (!file) throw new Error("Choose a file first.");
-    const ext = file.name.toLowerCase().split(".").pop();
-    if ((type === "apk" && ext !== "apk") || (type === "source" && ext !== "zip")) throw new Error("Selected file extension does not match the chosen file type.");
-    const maxBytes = 100 * 1024 * 1024;
-    if (file.size > maxBytes) throw new Error("This starter upload form is limited to 100 MB. Adjust your Supabase bucket and this limit if needed.");
-    const id = crypto.randomUUID(), path = `${type}/${id}-${safeName(file.name)}`;
-    const { error: uploadError } = await supabase.storage.from("zen-releases").upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type || "application/octet-stream" });
-    if (uploadError) throw uploadError;
-    const { data: urlData } = supabase.storage.from("zen-releases").getPublicUrl(path);
-    const row = {
-      id, name: $("#release-name").value.trim(), version: $("#version").value.trim(),
-      file_type: type, description: $("#description").value.trim(),
-      storage_path: path, public_url: urlData.publicUrl, file_size: file.size
-    };
-    const { error: dbError } = await supabase.from("client_files").insert(row);
-    if (dbError) {
-      await supabase.storage.from("zen-releases").remove([path]);
-      throw dbError;
-    }
-    msg("#upload-message", "Release uploaded and published successfully.");
-    $("#upload-form").reset(); await loadAdminFiles();
-  } catch (err) { msg("#upload-message", err.message || "Upload failed.", true); }
-  finally { button.disabled = false; button.textContent = "UPLOAD RELEASE ↑"; }
+if(sessionStorage.getItem("zen-root-session")==="1")showDashboard();
+$("#logout").addEventListener("click",()=>{sessionStorage.removeItem("zen-root-session");dashboard.hidden=true;loginBox.hidden=false;$("#password").value="";});
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("#release-form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const version=$("#version").value.trim(), name=$("#release-name").value.trim();
+ const apk=$("#apk-url").value.trim(), zip=$("#zip-url").value.trim();
+ if(!apk&&!zip){alert("Add at least one GitHub Release asset URL.");return;}
+ const urls=[apk,zip].filter(Boolean);
+ if(urls.some(u=>!/^https:\/\/(github\.com|objects\.githubusercontent\.com)\//i.test(u))){alert("For this setup, use HTTPS GitHub release asset URLs.");return;}
+ const date=$("#release-date").value || new Date().toISOString().slice(0,10);
+ const notes=$("#notes").value.trim();
+ const release={name,version,date,summary:notes.split("\n").filter(Boolean)[0]||"Official ZEN CLIENT release.",notes,apkUrl:apk,sourceUrl:zip};
+ const current={project:"ZEN CLIENT",latest:version,releases:[release]};
+ const output=JSON.stringify(current,null,2);
+ $("#json-output").textContent=output;
+ $("#copy-code").disabled=false;
+ $("#copy-msg").textContent="Code generated. Copy it and paste into releases.json on GitHub.";
 });
-async function deleteFile(id, path) {
-  if (!confirm("Delete this release from the website and storage?")) return;
-  const { error: storageError } = await supabase.storage.from("zen-releases").remove([path]);
-  if (storageError) { alert(`Storage delete failed: ${storageError.message}`); return; }
-  const { error } = await supabase.from("client_files").delete().eq("id", id);
-  if (error) alert(`Database delete failed: ${error.message}`);
-  await loadAdminFiles();
-}
+$("#copy-code").addEventListener("click",async()=>{
+ try{await navigator.clipboard.writeText($("#json-output").textContent);$("#copy-msg").textContent="Copied! Paste it into releases.json on GitHub.";}
+ catch(e){$("#copy-msg").textContent="Select the JSON text and copy it manually.";}
+});
